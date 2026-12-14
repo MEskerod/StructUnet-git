@@ -312,9 +312,10 @@ def sample_to_hdf5(h5_file, data: dict, sample: str) -> None:
 ### HANDLING DATA IN PYTORCH ###
 class SequenceToStructureDataset(Dataset):
     """
-    Dataset class for image to image translation
-    For each sample, the dataset returns a tuple of input and output images
-    Is initialized with a list of file paths to pickle files containing the data
+    Load input and reference matrices from a single HDF5 file.
+
+    Each top-level group represents one sample. Indexing the dataset returns
+    the group's input and output matrices as a pair of float32 tensors.
     """
     def __init__(self, h5_file: str) -> None:
         self.h5 = h5py.File(h5_file, 'r')

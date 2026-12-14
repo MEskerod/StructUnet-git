@@ -7,7 +7,7 @@ def preprocess_data():
 	inputs = ['data/rnastralign.csv', 'data/archiveii.csv', 'data/bprna_spot.csv']
 	outputs = ['data/RNAStrAlign.tsv', 'data/ArchiveII.tsv', 'data/bpRNA.tsv', 'data/all_data_w_clusters.tsv']
 	options = {}
-	spec = """echo "Job ID: $SLURM_JOB_ID\n
+	spec = """echo "Job ID: $SLURM_JOB_ID\n"
 	python scripts/split_data.py
 	"""
 	return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec)
@@ -20,8 +20,8 @@ def convert_data(input, output, split=None, input_dim=8, plot=True, walltime='12
 		outputs.extend([os.path.join('figures', os.path.basename(input).replace('.tsv', f'{input_dim}{"_" + split if split else ""}_length_distribution_combined.png')), os.path.join('figures', os.path.basename(input).replace('.tsv', f'{input_dim}{"_" + split if split else ""}_family_distribution.png'))])
 	options = {'walltime': walltime, 'memory': memory, 'cores': cores}
 	spec = """echo "Job ID: $SLURM_JOB_ID\n"
-	python scripts/convert_data.py {input} {output} --input_dim {input_dim}{split}{plot}
-	""".format(input=input, output=output, input_dim=input_dim, split=' --split ' + split if split else '', plot=' --plot' if plot else '')
+	python scripts/convert_data.py {input} {output} --input_dim {input_dim} --cores {cores}{split}{plot}
+	""".format(input=input, output=output, input_dim=input_dim, cores=cores, split=' --split ' + split if split else '', plot=' --plot' if plot else '')
 	return AnonymousTarget(inputs=inputs, outputs=outputs, options=options, spec=spec)
 
 def train_model(data_path, model_name, input_dim=8): 

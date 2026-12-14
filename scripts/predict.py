@@ -31,7 +31,7 @@ def main():
     argparser = argparse.ArgumentParser(description='predict RNA secondary structure from a sequence using StructUnet')
     argparser.add_argument('-i', '--input', type=str, help='input RNA sequence. Can be a sequence or a path to a fasta file', metavar='')
     argparser.add_argument('-o', '--output', type=str, help='path to save the predicted RNA 2D structure. Valid file formats are .ct and .bpseq (Default = stdout)', default=sys.stdout, metavar='')
-    argparser.add_argument('-m', '--model', type=str, help='path to the trained model. (Default is models/StructUnet8.pth or models/StructUnet16.pth dependent on the input_dim)', default=None, metavar='')
+    argparser.add_argument('-m', '--model', type=str, help="Checkpoint path. Defaults to models/StructUnet8_dataA.pth for 8 channels and models/StructUnet16_dataA.pth for 16 channels.", default=None, metavar='')
     argparser.add_argument('--input_dim', type=int, help='number of input channels. (Default = 8)', default=8, metavar='')
     argparser.add_argument('--hidden_dim', type=int, help='number of hidden channels. (Default = 64)', default=64, metavar='')
     argparser.add_argument('--postprocessing', choices=['restricted', 'unrestricted'], default='unrestricted', help="post-processing mode for final predictions. (Default = unrestricted)", metavar='')
@@ -64,9 +64,9 @@ def main():
 
     device = 'cuda' if torch.cuda.is_available() else 'cpu'
     
-    #Finding deault models
+    # Select the checkpoint for the requested input dimension.
     if args.model is None:
-        args.model = 'models/RNA_Unet16.pth' if args.input_dim == 16 else 'models/RNA_Unet8.pth'
+        args.model = 'models/StructUnet16_dataA.pth' if args.input_dim == 16 else 'models/StructUnet8_dataA.pth'
         
         if args.hidden_dim != 64:
             #Make sure that the hidden_dim is 64, to match the pretrained models

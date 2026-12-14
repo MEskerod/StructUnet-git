@@ -343,7 +343,7 @@ def violin_plot(df: pd.DataFrame, ylabel: str, cmap='cet_glasbey_dark', outputfi
   Parameters:
   - df (pd.DataFrame): The DataFrame containing the data to be plotted.
   - ylabel (str): The label for the y-axis.
-  - cmap (str, optional): The colormap to be used for coloring the violins. Defaults to 'Accent'.
+  - cmap (str, optional): The colormap to be used for coloring the violins. Defaults to 'cet_glasbey_dark'.
   - outputfile (str, optional): The file path to save the plot. If not provided, the plot will be displayed.
   - groups (list, optional): The groups to be plotted. If not provided, all columns will be plotted.
 

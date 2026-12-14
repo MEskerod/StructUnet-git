@@ -11,7 +11,7 @@ def parser_arguments():
 	parser.add_argument("--rnastralign_csv", type=str, default="data/rnastralign.csv", help="Path to the RNAStralign CSV file.")
 	parser.add_argument("--archiveii_csv", type=str, default="data/archiveii.csv", help="Path to the ArchiveII CSV file.")
 	parser.add_argument("--bprna_csv", type=str, default="data/bprna_spot.csv", help="Path to the BP-RNA CSV file.")
-	parser.add_argument("--cluster_file", type=str, default="data/splits/combined_nr80_duplicates_removed.fasta.clstr", help="Path to the cluster file.")
+	parser.add_argument("--cluster_file", type=str, default="data/combined_nr80_duplicates_removed.fasta.clstr", help="Path to the cluster file.")
 	return parser.parse_args()
 
 def load_dataset(dataset):

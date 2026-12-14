@@ -30,13 +30,13 @@ def resolve_device(device: str) -> str:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Predict and evaluate RNA secondary structures from a pickled dataset file list.")
+    parser = argparse.ArgumentParser(description="Predict RNA secondary structures and compare them with reference structures in an HDF5 dataset.")
     parser.add_argument("dataset", type=str, help="HDF5 file containing the dataset.")
     parser.add_argument("-o", "--output_name", type=str, default="evaluation", help="Name of the output file (extensions will be added automatically).")
-    parser.add_argument("-m", "--model", type=str, default=None, help="Path to the trained model checkpoint (Default: models/RNA_Unet16.pth or models/RNA_Unet8.pth).")
-    parser.add_argument("--input_dim", type=int, default=16, help="Number of input channels: 8 or 16.")
-    parser.add_argument("--postprocessing", choices=["restricted", "unrestricted", "restricted_noncrossing", "unrestricted_noncrossing"], default="unrestricted", help="Post-processing mode to use for the final structure prediction.")
-    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto", help="Device to use for inference.")
+    parser.add_argument("-m", "--model", type=str, default=None, help="Checkpoint path. Defaults to models/StructUnet8_dataA.pth for 8 channels and models/StructUnet16_dataA.pth for 16 channels.")
+    parser.add_argument("--input_dim", type=int, default=8, help="Number of input channels (8 or 16, default %(default)s).")
+    parser.add_argument("--postprocessing", choices=["restricted", "unrestricted", "restricted_noncrossing", "unrestricted_noncrossing"], default="unrestricted", help="Post-processing mode (default %(default)s).")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto", help="Inference device (default %(default)s). Auto uses CUDA when available and CPU otherwise.")
     parser.add_argument("--hidden_dim", type=int, default=64, help="Number of hidden channels in the model (Default: 64).")
     args = parser.parse_args()
 
@@ -48,7 +48,7 @@ def main() -> None:
     if args.model is None:
         if args.hidden_dim != 64:
             raise ValueError("ERROR: Default pretrained models are only available for hidden_dim=64.")
-        args.model = "models/RNA_Unet16.pth" if args.input_dim == 16 else "models/RNA_Unet8.pth"
+        args.model = "models/StructUnet16_dataA.pth" if args.input_dim == 16 else "models/StructUnet8_dataA.pth"
 
     os.makedirs('results', exist_ok=True)
     os.makedirs('figures', exist_ok=True)

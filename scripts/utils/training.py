@@ -9,7 +9,7 @@ def dice_loss(inputs: torch.Tensor, targets: torch.Tensor, smooth: float=1e-7) -
   Parameters:
   - inputs (torch.Tensor): The input tensor.
   - targets (torch.Tensor): The target tensor.
-  - smooth (float): A small number to avoid division by zero. Default is 1e-5.
+  - smooth (float): A small number to avoid division by zero. Default is 1e-7.
 
   Returns:
   - torch.Tensor: The dice loss.

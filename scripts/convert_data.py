@@ -27,18 +27,13 @@ def _write_sample(outputdir: str, sample: str, data: dict) -> None:
 
 def process_file(args) -> int:
     """
-    Converts a file from the RNAStralign data set to a pickle file containing a namedtuple with the data.
-    The data in the named tuple is the input and output matrices, the length of the sequence, the family and the name of the file.
-    Output is saved in the output folder.
+    Write one TSV row to a temporary HDF5 file named <id>.h5.
 
-    Parameters:
-    - sample (Row): A row from the DataFrame containing the sample data.
-    - output_folder (str): The path to the folder to save the output to.
-    - input_dim (int, optional): The number of channels in the input tensor being either 8 og 16. Default is 16.
-    - RNAStralign (bool, optional): If set, the input data is assumed to be in the RNAStralign format. Default is True.
+    The args tuple contains the sample row and output directory. Each file
+    stores the input matrix, reference base-pair matrix, sequence, length,
+    family and sample name. The CLI selects 8 input channels by default.
 
-    Returns:
-    int: 1 if the file was processed successfully, None if an error occurred.
+    Return 1 on success or None if the sample is skipped.
     """
     sample, output_folder = args
     try: 
@@ -79,7 +74,7 @@ def process_and_save(data: pd.DataFrame, output_dir: str, cpus:int=1) -> None:
 
     Parameters:
     - data (pd.DataFrame): A DataFrame containing the data to process.
-    - output_folder (str): The path to the folder to save the output to.
+    - output_dir (str): The path to the folder to save the output to.
     - cpus (int): The number of CPU cores to use for parallel processing.
 
     Returns:
@@ -95,7 +90,7 @@ def process_and_save(data: pd.DataFrame, output_dir: str, cpus:int=1) -> None:
 
 
 def parse_args():
-    argparser = argparse.ArgumentParser(description='Convert RNA data to a format suitable for training and evaluation with StructUnet. The data is converted to seperate pickle files containing a namedtuple with the data. The data is split into training, validation and test sets if the split flag is set.')
+    argparser = argparse.ArgumentParser(description='Convert an RNA sequence and structure TSV table to HDF5. Use --split to write one file per distinct value in the selected column.')
     argparser.add_argument('input', type=str, help='path to a tsv file containing the data') 
     argparser.add_argument('output', type=str, help='name of the HDF5 file without extension.')
     argparser.add_argument('--input_dim', type=int, default=8, help='number of channels in the input tensor. Must be either 8 or 16. (Default = 8)', metavar='', choices=[8, 16])    
@@ -145,7 +140,7 @@ def main():
     if args.plot:
         os.makedirs('figures', exist_ok=True)
         file_dict = {split: output_file for split, (output_file, _) in dataframes.items()}
-        plot_families(file_dict, os.path.join('figures', os.path.basename(args.input).replace('.tsv', f'{args.input_dim}_family_distribution.png')))
+        plot_families(file_dict, os.path.join('figures', os.path.basename(args.input).replace('.tsv', f'{args.input_dim}{"_" + args.split if args.split else ""}_family_distribution.png')))
         if len(file_dict) > 1:
             plot_len_histogram(file_dict, os.path.join('figures', os.path.basename(args.input).replace('.tsv', f'{args.input_dim}{"_" + args.split if args.split else ""}_length_distribution.png')), split=True)
         plot_len_histogram(file_dict, os.path.join('figures', os.path.basename(args.input).replace('.tsv', f'{args.input_dim}{"_" + args.split if args.split else ""}_length_distribution_combined.png')), split=False)

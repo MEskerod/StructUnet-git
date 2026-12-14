@@ -19,23 +19,22 @@ def set_seed(seed: int = 42) -> None:
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-def fit_model(model: torch.nn.Module, train_dataset, validtion_dataset, model_name: str, patience: int = 5, lr: float = 0.01, weigth_decay: float = 0.0, optimizer =adam_optimizer, loss_function = dice_loss, epochs: int = 60, seed: int = 42) -> dict: 
+def fit_model(model: torch.nn.Module, train_dataset, validtion_dataset, model_name: str, patience: int = 10, lr: float = 0.01, weigth_decay: float = 0.0, optimizer =adam_optimizer, loss_function = dice_loss, epochs: int = 150, seed: int = 42) -> dict: 
     """
-    Trains a model on a training dataset and validates it on a validation dataset.
-    Is implemented with early stopping. 
-    The best model is saved as 'RNA_Unet.pth'.
+    Train with early stopping based on validation loss.
+    Save the model weights to models/{model_name}.pth when validation loss improves.
 
     Parameters:
     - model (torch.nn.Module): The model to train.
     - train_dataset (torch.utils.data.Dataset): The training dataset.
     - validtion_dataset (torch.utils.data.Dataset): The validation dataset.
     - model_name (str): The name to use for saving the model.
-    - patience (int): The number of epochs without improvement before stopping training. Default is 5.
+    - patience (int): The number of epochs without improvement before stopping training. Default is 10.
     - lr (float): The learning rate for the optimizer. Default is 0.01.
     - weigth_decay (float): The weight decay for the optimizer. Default is 0.
-    - optimizer (function): The optimizer to use. Default is utils.adam_optimizer.
-    - loss_function (function): The loss function to use. Default is utils.dice_loss.
-    - epochs (int): The number of epochs to train. Default is 60.
+    - optimizer (function): The optimizer to use. Default is utils.training.adam_optimizer.
+    - loss_function (function): The loss function to use. Default is utils.training.dice_loss.
+    - epochs (int): The number of epochs to train. Default is 150.
     - seed (int): The random seed for reproducibility. Default is 42.
 
     Returns:
@@ -178,13 +177,13 @@ def main():
     argparser = argparse.ArgumentParser(description='train a StructUnet model to predict RNA secondary structure') 
     argparser.add_argument('train', help='Path to the training HDF5 dataset file.', type=str)
     argparser.add_argument('val', help='Path to the validation HDF5 dataset file.', type=str)
-    argparser.add_argument('model_name', help='name to use for output files from script', type=str)
-    argparser.add_argument('--epochs', type=int, default=150, help='number of epochs to train the model. (Default = 60)', metavar='')
+    argparser.add_argument('model_name', help='Checkpoint name without the .pth extension. Training loads existing weights from models/<model_name>.pth if available.', type=str)
+    argparser.add_argument('--epochs', type=int, default=150, help='number of epochs to train the model. (Default = 150)', metavar='')
     argparser.add_argument('--input_dim', type=int, default=8, help='number of channels in the input tensor. Must be either 8 or 16. (Default = 8)', metavar='')
     argparser.add_argument('--hidden_dim', type=int, default=64, help='number of channels in the first hidden layer. (Default = 64)', metavar='')
     argparser.add_argument('-wd', '--weight_decay', type=float, default=0.0, help='weight decay for the optimizer. (Default = 0.0)', metavar='')
     argparser.add_argument('-lr', '--learning_rate', type=float, default=0.01, help='learning rate for the optimizer. (Default = 0.01)', metavar='')
-    argparser.add_argument('-p', '--patience', type=int, default=10, help='number of epochs without improvement before stopping training. (Default = 5)', metavar='')
+    argparser.add_argument('-p', '--patience', type=int, default=10, help='number of epochs without improvement before stopping training. (Default = 10)', metavar='')
     argparser.add_argument('--seed', type=int, default=42, help='random seed for reproducibility. (Default = 42)', metavar='')
     
     args = argparser.parse_args()
